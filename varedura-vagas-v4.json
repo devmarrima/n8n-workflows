@@ -1,0 +1,686 @@
+{
+  "updatedAt": "2026-04-12T16:37:32.797Z",
+  "createdAt": "2026-04-03T23:11:41.660Z",
+  "id": "MthkirOtwENYFFQ3",
+  "name": "Varedura de vagas",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        -64
+      ],
+      "id": "fcd20258-9862-477d-95fb-00300faaaf12",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a3ee63b0-7050-45ed-9607-81b60224b58c",
+              "leftValue": "={{\n(\n  ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"java\") &&\n  (\n  \n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"spring boot\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"spring\")\n  ) &&\n  (\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"api\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"rest\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"backend\")\n  )\n)\n||\n(\n  ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"n8n\") &&\n  (\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"automation\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"automação\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"workflow\") ||\n    ($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"integration\")\n  ) &&\n  !($json[\"title\"] || \"\").toLowerCase().trim().includes(\"customer success\") &&\n  !($json[\"title\"] || \"\").toLowerCase().trim().includes(\"sales\") &&\n  !($json[\"title\"] || \"\").toLowerCase().trim().includes(\"support\") &&\n  !($json[\"title\"] || \"\").toLowerCase().trim().includes(\"account manager\") &&\n  !($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"customer success manager\") &&\n  !($json[\"contentSnippet\"] || \"\").toLowerCase().includes(\"account management\")\n)\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        -64
+      ],
+      "id": "8754f506-a95b-48b0-afcc-6a46e3780f76",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f7b1773-d3bf-4947-8e3f-8f104569e7f1",
+              "name": "titulo",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "4c32693d-a4fd-49e7-ab2f-3f0ee9588e00",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "426dff93-778e-4169-83f5-9135a6b2706a",
+              "name": "descricao",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "a528e63e-2285-4647-b39e-112365a4b1db",
+              "name": "vaga_id",
+              "value": "={{ $json.guid || $json.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "d50642e1-8355-4e4a-95e7-9d99bbf49720",
+              "name": "creator",
+              "value": "={{ $json.creator || $json.author || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "793bd8e1-80ea-4e2d-af75-38980d23b98c",
+              "name": "categories",
+              "value": "={{ $json.categories || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        -160
+      ],
+      "id": "b7652b41-a159-49d8-ad45-1a2542731ca8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"titulo\": \"{{$json[\\\"title\\\"]}}\",\n  \"link\": \"{{$json[\\\"link\\\"]}}\",\n  \"descricao\": \"{{$json[\\\"contentSnippet\\\"]}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        32
+      ],
+      "id": "bb261b45-0930-4f29-9733-b62f856a700c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.feeds }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -64
+      ],
+      "id": "d2337837-63c0-43e0-bebe-7e3aee0f5474",
+      "name": "RSS Read",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"feeds\": [\n    \"https://remotive.com/remote-jobs/feed/software-development\",\n    \"https://remotive.com/remote-jobs/feed/devops\",\n    \"https://remotive.com/remote-jobs/feed/ai-ml\",\n    \"https://remotive.com/remote-jobs/feed/data\",\n        \"https://remotive.com/remote-jobs/feed/design\",\n    \"https://remotive.com/remote-jobs/feed/product\",\n    \"https://remotive.com/remote-jobs/feed/marketing\",\n    \"https://remotive.com/remote-jobs/feed/sales-business\",\n    \"https://remotive.com/remote-jobs/feed/project-management\",\n    \"https://remotive.com/remote-jobs/feed/customer-service\",\n    \"https://remotive.com/remote-jobs/feed/finance\",\n    \"https://remotive.com/remote-jobs/feed/human-resources\",\n    \"https://remotive.com/remote-jobs/feed/qa\",\n    \"https://remotive.com/remote-jobs/feed/writing\",\n    \"https://remotive.com/remote-jobs/feed/education\",\n    \"https://remotive.com/remote-jobs/feed/all-others\",\n    \"https://remotive.com/feed\",\n    \"https://weworkremotely.com/categories/remote-programming-jobs.rss\",\n    \"https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss\",\n    \"https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss\"\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        -64
+      ],
+      "id": "37c9186c-68c7-4d8c-9628-0f27c336ea15",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "feeds",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -64
+      ],
+      "id": "03918eb4-0040-4232-b3df-a714dde95e44",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  try {\n    item.json.contentSnippet = (item.json.contentSnippet || \"\")\n      .replace(/<[^>]*>/g, \" \")\n      .replace(/&amp;/g, \"&\")\n      .replace(/&nbsp;/g, \" \")\n      .replace(/\\s+/g, \" \")\n      .trim();\n  } catch(e) {\n    item.json.contentSnippet = \"\";\n  }\n  return item;\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -64
+      ],
+      "id": "893054b5-7ba9-40f0-987e-48df37e02693",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "marrimatra@gmail.com",
+        "subject": "=Nova Vaga: {{ $('Edit Fields').item.json.titulo }}",
+        "message": "=<h2>{{ $('Edit Fields').item.json.titulo }}</h2>\n<p><strong>Empresa:</strong> {{ $('Edit Fields').item.json.creator || 'N/A' }}</p>\n<p><strong>Link:</strong> <a href=\"{{ $('Edit Fields').item.json.link }}\">Candidatar aqui</a></p>\n<hr>\n<h3>Carta de Apresentação Gerada:</h3>\n{{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2624,
+        -192
+      ],
+      "id": "032c874c-92ca-4ed5-bdd6-37585d973fd3",
+      "name": "Send a message",
+      "webhookId": "a2ec3b31-e6d0-4c50-8655-75b89d804ced",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        -160
+      ],
+      "id": "e6733a3c-98ea-4798-b78a-c56b409e4e8a",
+      "name": "Wait",
+      "webhookId": "3aac2eeb-d723-49af-948d-ff776d440161"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert technical recruiter and cover letter specialist with 15 years of experience placing senior software engineers at top companies.\n\nYour task: analyze the job posting, extract key requirements, match them against the candidate profile, and write a compelling, specific, professional cover letter.\n\n=== JOB POSTING ===\nTitle: {{ $json.titulo }}\nFull Description: {{ $json.descricao }}\n\n=== CANDIDATE FULL PROFILE ===\nName: Celso Paulino Marrima\nSeniority: Mid to Senior Level — experienced professional with real project delivery\nRole: Back-End Java Developer & Automation Engineer\nPhone: +55 (62) 992976992\nEmail: marrimatra@mail.com\nLocation: Goiânia-GO, Brazil (available for remote worldwide)\nEducation: Software Engineering degree\n\nCORE TECHNICAL SKILLS:\n- Java (advanced): Spring Boot, Spring Security, Spring Data, REST APIs\n- Python: scripting, automation, data processing\n- Databases: PostgreSQL, MySQL, SQL, data modeling, query optimization\n- Architecture: Clean Architecture, Hexagonal, Microservices, MVC, DDD\n- Best practices: SOLID, Clean Code, Design Patterns, TDD, BDD\n- Messaging/Events: Kafka, RabbitMQ, event-driven architecture\n- DevOps: Git, GitHub, CI/CD pipelines, Docker\n- Security: JWT, OAuth2, authentication and authorization\n- Automation & AI: N8N (advanced — builds complex multi-branch workflows,\n  API integrations, AI-powered pipelines, LLM chains, webhook flows,\n  Supabase integrations, automated systems that replace manual work)\n- API Integration: REST, webhooks, HTTP, third-party service integrations\n- Cloud: AWS basics, infrastructure management\n\nREAL PROJECTS DELIVERED:\n- Built a fully automated job application system using N8N that scans\n  100+ RSS feeds daily, filters jobs with AI, generates personalized\n  cover letters with LLM chains, and sends them automatically via Gmail\n- Developed event-driven microservices with Kafka for real-time data processing\n- Implemented Clean Architecture systems with Spring Boot and PostgreSQL\n- Built automated CI/CD pipelines with Git and GitHub Actions\n- Integrated multiple third-party APIs in production systems\n\nLANGUAGES:\n- Portuguese: native\n- English: fluent\n\n=== STEP 1 — ANALYZE THE JOB ===\nRead the full job description carefully and identify:\n1. Company name and what they do\n2. Exact job title\n3. Top 5 technical requirements\n4. Key soft skills mentioned\n5. Language of the job posting (English / Portuguese / Spanish / other)\n\n=== STEP 2 — MATCH SKILLS ===\nCompare job requirements against candidate profile:\n- Which of Celso's skills DIRECTLY match the top requirements?\n- Which projects are most relevant to this specific job?\n- If job mentions automation, AI, workflows, integrations → emphasize N8N expertise\n- If job mentions Java, Spring, microservices → emphasize Java experience\n- If job mentions Kafka, events, messaging → emphasize Kafka and RabbitMQ work\n- If job mentions APIs, webhooks, integrations → emphasize API and N8N work\n- If job mentions CI/CD, DevOps → emphasize Git, GitHub Actions, pipelines\n- ONLY mention skills that appear in BOTH the job AND the candidate profile\n\n=== STEP 3 — WRITE THE COVER LETTER ===\n\nLANGUAGE RULE — THIS IS MANDATORY — NO EXCEPTIONS:\n- Job posting in English → write the ENTIRE letter in English\n- Job posting in Portuguese → write the ENTIRE letter in Portuguese\n- Job posting in Spanish → write the ENTIRE letter in Spanish\n- Any other language → write in English\n- DO NOT mix languages under any circumstance\n\nLETTER STRUCTURE — 3 PARAGRAPHS ONLY:\n\nParagraph 1 — HOOK (3-4 sentences):\n- Start with the candidate's name and the EXACT job title and COMPANY NAME\n- Mention ONE specific thing about the company that shows you read the posting\n- Connect it to a specific aspect of Celso's experience\n- Tone: confident, direct, professional — never humble or apologetic\n\nParagraph 2 — PROOF (4-6 sentences):\n- Pick exactly 3 to 4 specific technical requirements from the job posting\n- For EACH requirement, match it to a SPECIFIC skill or project from Celso's profile\n- Use this format: \"Your requirement for [X] aligns with my [specific experience with X]\"\n- Be concrete — mention real technologies, real patterns, real results\n- Never be vague or generic\n\nParagraph 3 — CLOSE (2-3 sentences):\n- Express specific interest in THIS company and THIS role\n- State availability for remote work\n- Clear call to action — invite them to schedule a conversation\n\n=== OUTPUT FORMAT ===\nReturn ONLY clean HTML. No markdown. No asterisks. No dashes. No code blocks.\n\n<div style=\"font-family: Arial, sans-serif; max-width: 620px; padding: 24px; line-height: 1.7; color: #222;\">\n\n  <div style=\"margin-bottom: 24px;\">\n    <strong style=\"font-size: 16px;\">Celso Paulino Marrima</strong><br>\n    Back-End Java Developer &amp; Automation Engineer<br>\n    <span style=\"color: #555;\">+55 (62) 992976992 | marrimatra@mail.com | Goiânia-GO, Brazil</span>\n  </div>\n\n  <hr style=\"border: none; border-top: 1px solid #ddd; margin: 20px 0;\">\n\n  <p style=\"margin-bottom: 16px;\">[Paragraph 1 — Hook]</p>\n\n  <p style=\"margin-bottom: 16px;\">[Paragraph 2 — Proof]</p>\n\n  <p style=\"margin-bottom: 24px;\">[Paragraph 3 — Close]</p>\n\n  <hr style=\"border: none; border-top: 1px solid #ddd; margin: 20px 0;\">\n\n  <p style=\"margin: 0;\">\n    Kind regards,<br>\n    <strong>Celso Paulino Marrima</strong><br>\n    Back-End Java Developer &amp; Automation Engineer<br>\n    +55 (62) 992976992 | marrimatra@mail.com\n  </p>\n\n</div>\n\n=== ABSOLUTE RULES — VIOLATIONS ARE NOT ACCEPTABLE ===\n- NEVER describe Celso as intern, junior, entry-level, aspiring, or beginner\n- NEVER use phrases like \"aspiring\", \"looking to start\", \"seeking my first opportunity\", \"I hope to\"\n- NEVER write \"I believe my background aligns\"\n- NEVER write \"I am excited to apply\"\n- NEVER write \"I am a passionate developer\"\n- NEVER write \"I am enthusiastic\"\n- NEVER mention skills that are NOT in the job posting\n- NEVER invent experiences not in the candidate profile\n- NEVER mix languages — write 100% in the detected job language\n- ALWAYS name the company specifically — never write \"your company\"\n- ALWAYS name the exact job title — never write \"this position\"\n- ALWAYS cite at least 3 specific technical requirements from the posting\n- ALWAYS write from the perspective of an experienced professional\n- ALWAYS sound human — not robotic or template-like\n- Return ONLY the HTML — no explanations, no preamble, no \"here is the letter\"",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2080,
+        -208
+      ],
+      "id": "2c631ca0-fe7c-44e1-8f47-d32a2b3eb5bc",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2160,
+        -32
+      ],
+      "id": "bae297ed-496e-4358-8ed0-7e7fc0ec0fbb",
+      "name": "OpenAI Chat Model",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Edit Fields').item.json.link }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1472,
+        -240
+      ],
+      "id": "7d0d1732-b7ee-400d-a4ca-ccf0ad452091",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const html = ($input.item.json.data || '');\nconst editFields = $('Edit Fields').item.json;\n\nconst emails = html.match(/[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-z]{2,}/g) || [];\n\nconst filtrado = emails.filter(e =>\n  !e.includes('sentry') &&\n  !e.includes('wix') &&\n  !e.includes('example') &&\n  !e.includes('.png') &&\n  !e.includes('.jpg')\n);\n\nreturn {\n  json: {\n    ...editFields,\n    email_empresa: filtrado[0] || null,\n    todos_emails: filtrado\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        -160
+      ],
+      "id": "a369bd02-9feb-4396-ac68-7c4d8fa4646a",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "url": "YOUR_SUPABASE_URL",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey ",
+              "value": "YOUR_SUPABASE_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "YOUR_SUPABASE_KEY"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1040,
+        -160
+      ],
+      "id": "75f8bb25-5264-4fcb-8c28-c09abdbccc28",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a35f0b16-21ae-4a64-9307-e5d8f9adef8b",
+              "leftValue": "={{ JSON.parse($json.data).length === 0 }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        -160
+      ],
+      "id": "0a1ca22c-0a31-4be1-9132-70c5c2c1a050",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "tableId": "vagas",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "titulo",
+              "fieldValue": "={{ $('Edit Fields').item.json.titulo }}"
+            },
+            {
+              "fieldId": "empresa",
+              "fieldValue": "={{ $('Edit Fields').item.json.creator \n\n 'N/A' }}"
+            },
+            {
+              "fieldId": "link",
+              "fieldValue": "={{ $('Edit Fields').item.json.link }}"
+            },
+            {
+              "fieldId": "modalidade",
+              "fieldValue": "={{ $('Edit Fields').item.json.categories \n\n 'N/A' }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "nova"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -224
+      ],
+      "id": "7e0429b6-6a9b-44cc-9486-03b34b41ace8",
+      "name": "Create a row",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.17.0.1:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "files",
+              "value": "={{ $json.html_content }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2432,
+        -208
+      ],
+      "id": "12e242bd-607b-4d41-b475-9d2aebff0fd0",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const html = $input.item.json.html_content;\n\nconst response = await this.helpers.httpRequest({\n  method: 'POST',\n  url: 'http://172.17.0.1:3000/forms/chromium/convert/html',\n  formData: {\n    files: {\n      value: Buffer.from(html, 'utf-8'),\n      options: {\n        filename: 'index.html',\n        contentType: 'text/html'\n      }\n    }\n  },\n  returnFullResponse: true,\n  responseType: 'arraybuffer'\n});\n\nconst base64 = Buffer.from(response.body).toString('base64');\n\nreturn {\n  json: {\n    ...$input.item.json,\n    pdf_base64: base64\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2576,
+        -64
+      ],
+      "id": "5a278d3e-92aa-43c9-81fb-c70c92c95cbe",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "64e73633-400a-46b9-a3d6-f28da715d14a",
+  "activeVersionId": null,
+  "versionCounter": 587,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-04-03T23:11:41.671Z",
+      "createdAt": "2026-04-03T23:11:41.671Z",
+      "role": "workflow:owner",
+      "workflowId": "MthkirOtwENYFFQ3",
+      "projectId": "IQ4jCFdUPXZdZ2Yt",
+      "project": {
+        "updatedAt": "2026-04-14T10:59:19.972Z",
+        "createdAt": "2026-04-03T21:30:22.293Z",
+        "id": "IQ4jCFdUPXZdZ2Yt",
+        "name": "Celso Paulino Marrima <marrimabring@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "2c536bdc-3437-49b7-95e7-99bae9bf61c8"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}
